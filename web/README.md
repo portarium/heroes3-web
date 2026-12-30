@@ -23,6 +23,8 @@ The first build downloads source archives and Emscripten ports. Serve the packag
 
 Open <http://127.0.0.1:8080/> and select your Heroes III Complete installation folder with the Data, Maps and Mp3 subfolders. The browser stores a copy of selected files locally. Choose the game resolution and click Play. The launcher remembers the selection. The game starts in the browser tab and scales down to fit the window while preserving its aspect ratio. Use Multiplayer in the game menu to select hotseat players. To change installations, forget the cached files and select another folder. The launcher continues to use the original `vcmi-vanilla` installation database and the separate `/persist` IDBFS mount for VCMI saves and settings. Clearing site data deletes both resources and saves.
 
+Under **Saved games**, use **Export ZIP** to back up all VCMI games, including their scenario folders. **Import** accepts individual `.vsgm1` files or a ZIP from the same VCMI format. Matching paths are replaced after confirmation. Original Heroes III saves (`.GM1`, `.GM2`) are incompatible. **Delete** removes all VCMI saves and leaves the installation and settings intact. **Forget files** removes the installation only. The browser may decline the request for persistent storage, so keep an exported backup.
+
 Use `make web-test` to check the import filter. For a browser smoke test, serve the site, install Chrome, and run `node web/smoke.mjs` with the same `LAUNCHER_DIR`. This test uses synthetic files in a disposable browser profile.
 
 ## Install and play offline

@@ -1,12 +1,14 @@
 // A disposable profile with small dummy archives exercises legacy storage and
 // service worker isolation without launching VCMI or needing original game data.
 import { createRequire } from 'node:module'
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 const require = createRequire(
     resolve(process.env.LAUNCHER_DIR || 'out/web-launcher', 'package.json'),
 )
 const { chromium, expect } = require('@playwright/test')
+const { unzipSync, zipSync } = require('fflate')
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
     const page = await browser.newPage({
@@ -69,15 +71,50 @@ try {
     await expect(page.locator('#play')).toBeEnabled()
     await page.click('#options summary')
     await expect(page.getByLabel('Resolution')).toHaveValue('1024x768')
-    await expect(page.locator('#saves')).toBeHidden()
+    await page.click('#saves summary')
+    const saved = page.locator('#saved')
+    const backup = page.locator('#backup')
+    await expect(page.locator('#export')).toBeDisabled()
+    // Container fixtures exercise the launcher without using game data.
+    const save = Buffer.from('VCMI\x01\0\0\0' +
+        ['META', 'HEAD', 'GAME', 'RPLY'].map(
+            id => id + '\x01\0\0\0\x01\0\0\0x'
+        ).join(''))
+    const name = 'Castle/Day 1.vsgm1'
+    await backup.setInputFiles({
+        name: 'saves.zip', mimeType: 'application/zip',
+        buffer: Buffer.from(zipSync({ ['Saves/' + name]: save, 'settings.json': save })),
+    })
+    await expect(saved).toContainText('Castle/Day 1')
+    await backup.setInputFiles({
+        name: 'bad.vsgm1', mimeType: 'application/octet-stream', buffer: save.subarray(0, 8),
+    })
+    await expect(page.locator('#error')).toContainText('Invalid')
+    await expect(saved).toContainText('Castle/Day 1')
+    const [download] = await Promise.all([
+        page.waitForEvent('download'), page.click('#export'),
+    ])
+    const contents = unzipSync(await readFile(await download.path()))
+    expect(Object.keys(contents)).toEqual([name])
+    expect(Buffer.from(contents[name])).toEqual(save)
+    await page.click('#erase')
+    await expect(page.locator('#export')).toBeDisabled()
+    await expect(page.locator('#play')).toBeEnabled()
+    await backup.setInputFiles({
+        name: 'Day 2.vsgm1', mimeType: 'application/octet-stream', buffer: save,
+    })
+    await expect(saved).toContainText('Day 2')
     await page.click('#clear')
     await expect(page.locator('#clear')).toBeHidden()
     await page.reload()
     await expect(page.locator('#home')).toHaveJSProperty('inert', false)
     await expect(page.locator('#play')).toBeDisabled()
+    await page.click('#saves summary')
+    await expect(saved).toContainText('Day 2')
+    await expect(saved).not.toContainText('Day 1')
     expect(errors).toEqual([])
     console.log(
-        'Isolation, offline reload, legacy installation, resolution and forget passed',
+        'Isolation, offline reload, legacy installation, resolution, VCMI saves and forget passed',
     )
 } finally {
     await browser.close()

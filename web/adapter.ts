@@ -1,3 +1,4 @@
+import { saveStorage } from './saves'
 import {
     language,
     mount,
@@ -20,7 +21,7 @@ if (resolution && !localStorage.getItem(settings))
 
 // Keep the original database and Map format. A Complete installation can be
 // hundreds of MB, so upgrading the UI shouldn't require a second copy.
-function installation(fallback: Session['storage']) {
+function installation() {
     const db = new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open('vcmi-vanilla', 1)
         request.onupgradeneeded = () =>
@@ -51,9 +52,10 @@ function installation(fallback: Session['storage']) {
         })
     }
     return {
-        ...fallback,
+        ...saveStorage(),
         restore: () => transact(),
         async remember(files: Selection) {
+            await navigator.storage?.persist?.().catch(() => false)
             await transact(files)
         },
         async forget() {
