@@ -788,7 +788,11 @@ bool AdventureMapShortcuts::optionSidePanelActive()
 
 bool AdventureMapShortcuts::optionLobbyActive()
 {
+#ifdef __EMSCRIPTEN__
+	return false;
+#else
 	return optionSidePanelActive() && !ENGINE->isDemoData();
+#endif
 }
 
 bool AdventureMapShortcuts::optionMapScrollingActive()

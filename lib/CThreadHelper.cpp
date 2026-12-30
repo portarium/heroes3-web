@@ -12,6 +12,8 @@
 
 #ifdef VCMI_WINDOWS
 	#include <windows.h>
+#elif defined(__EMSCRIPTEN__)
+	#include <emscripten/threading.h>
 #elif defined(VCMI_HAIKU)
 	#include <OS.h>
 #elif !defined(VCMI_APPLE) && !defined(VCMI_FREEBSD) && \
@@ -92,6 +94,8 @@ void setThreadName(const std::string &name)
 
 #elif defined(VCMI_APPLE)
 	pthread_setname_np(name.c_str());
+#elif defined(__EMSCRIPTEN__)
+	emscripten_set_thread_name(pthread_self(), name.c_str());
 #elif defined(VCMI_FREEBSD)
 	pthread_setname_np(pthread_self(), name.c_str());
 #elif defined(VCMI_HAIKU)

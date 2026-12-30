@@ -2,6 +2,30 @@
     "version": 2,
     "configurePresets": [
         {
+            "name": "web-vanilla",
+            "inherits": "release-binary-dir",
+            "generator": "Unix Makefiles",
+            "environment": {
+                "EM_CACHE": "${sourceDir}/out/em-cache"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_TOOLCHAIN_FILE": "$env{EMSCRIPTEN_ROOT}/cmake/Modules/Platform/Emscripten.cmake",
+                "ENABLE_STATIC_LIBS": "ON",
+                "ENABLE_MONOLITHIC_INSTALL": "ON",
+                "ENABLE_CLIENT": "ON",
+                "ENABLE_SERVER": "OFF",
+                "ENABLE_LOBBY": "OFF",
+                "ENABLE_EDITOR": "OFF",
+                "ENABLE_LAUNCHER": "OFF",
+                "ENABLE_DISCORD": "OFF",
+                "ENABLE_SDL3": "OFF",
+                "ENABLE_VIDEO": "OFF",
+                "ENABLE_MMAI": "OFF",
+                "COPY_CONFIG_ON_BUILD": "OFF"
+            }
+        },
+        {
             "name": "release-binary-dir",
             "hidden": true,
             "binaryDir": "${sourceDir}/out/build/${presetName}"
@@ -385,6 +409,11 @@
         }
     ],
     "buildPresets": [
+        {
+            "name": "web-vanilla",
+            "configurePreset": "web-vanilla",
+            "targets": ["vcmiclient"]
+        },
         {
             "name": "default-release",
             "hidden": true,

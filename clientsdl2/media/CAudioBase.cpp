@@ -19,7 +19,7 @@ CAudioBase::CAudioBase()
 {
 	if(initializationCounter == 0)
 	{
-		if(Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024) == -1)
+		if(callMixer(Mix_OpenAudio, 44100, MIX_DEFAULT_FORMAT, 2, 1024) == -1)
 			logGlobal->error("Mix_OpenAudio error: %s", Mix_GetError());
 		else
 			initializeSuccess = true;
@@ -38,7 +38,7 @@ CAudioBase::~CAudioBase()
 
 	if(initializationCounter == 0 && initializeSuccess)
 	{
-		Mix_CloseAudio();
+		callMixer(Mix_CloseAudio);
 		initializeSuccess = false;
 	}
 }

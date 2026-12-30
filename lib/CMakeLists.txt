@@ -911,6 +911,10 @@ endif()
 
 assign_source_group(${lib_SRCS} ${lib_HEADERS})
 
+if(EMSCRIPTEN)
+	set_source_files_properties(CConsoleHandler.cpp CRandomGenerator.cpp PROPERTIES COMPILE_DEFINITIONS BOOST_STACKTRACE_USE_NOOP)
+endif()
+
 add_library(vcmiMain OBJECT ${lib_SRCS} ${lib_HEADERS})
 
 target_compile_definitions(vcmiMain PRIVATE "VCMI_DLL=1")

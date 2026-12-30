@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <radialGradient id="sky" cx=".24" cy=".42" r=".81">
+      <stop stop-color="#213f6b"/><stop offset=".46" stop-color="#101f39"/><stop offset="1" stop-color="#050b15"/>
+    </radialGradient>
+    <linearGradient id="gold" x2=".55" y2="1">
+      <stop stop-color="#fff0b2"/><stop offset=".52" stop-color="#efbc65"/><stop offset="1" stop-color="#a46828"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#fff3be"/><stop offset="1" stop-color="#cd9143"/>
+    </linearGradient>
+    <linearGradient id="banner" x2="1" y2=".25">
+      <stop stop-color="#f55948"/><stop offset=".5" stop-color="#b12430"/><stop offset="1" stop-color="#fe865a"/>
+    </linearGradient>
+    <path id="star" d="M0-15 3-3 13 0 3 3 0 15-3 3-13 0-3-3Z" fill="#fff1bc"/>
+    <g id="tower" stroke="#101c34" stroke-width="4" stroke-linejoin="round">
+      <path d="M-43 0H43L35-142H-35Z" fill="url(#gold)"/>
+      <path d="M0 0H43L35-142H0Z" fill="#a5682b"/>
+      <path d="M-35-130H35L47-147V-175H27V-159H10V-175H-10V-159H-27V-175H-47V-147Z" fill="url(#light)"/>
+      <path d="M-45-147H45M-38-120H38M-40-47H40" fill="none"/>
+      <path d="M-8-70V-95Q-8-104 0-109Q8-104 8-95V-70Z" fill="#101c34"/>
+    </g>
+  </defs>
+  <rect width="1280" height="640" fill="url(#sky)"/>
+  <g transform="translate(320 320)">
+    <g stroke="#dfa856" fill="none">
+      <circle r="258" stroke-width="2"/><circle r="248" opacity=".6"/>
+      <circle r="238" stroke-dasharray="1 11.46" stroke-width="5" opacity=".6"/>
+      <path d="M0-280 10-258 0-236-10-258Z M0 280 10 258 0 236-10 258Z M-280 0-258 10-236 0-258-10Z M280 0 258 10 236 0 258-10Z" fill="url(#gold)"/>
+    </g>
+    <circle r="194" fill="#152742" stroke="#7c9db6" stroke-opacity=".55"/>
+    <path d="M-192 29-133-54-89-5-69-22 5 40 94-43 114-20 142-61 193 25 160 96-160 96Z" fill="#395677"/>
+    <use xlink:href="#star" x="-132" y="-112"/><use xlink:href="#star" x="143" y="-106"/>
+    <use xlink:href="#star" x="-78" y="-159"/><use xlink:href="#star" x="74" y="-91"/>
+    <path d="M0-72V-213" stroke="#f6cb77" stroke-width="5"/>
+    <circle cy="-216" r="6" fill="#ffe191"/>
+    <path d="M3-205C42-228 64-171 121-187L87-164 109-143C68-133 36-181 3-157Z" fill="url(#banner)" stroke="#ffbc77" stroke-width="2"/>
+    <path d="M-64-46 0-141 64-46Z" fill="url(#gold)" stroke="#101c34" stroke-width="5"/>
+    <path d="M0-136 18-46H59Z" fill="#b87431"/>
+    <use xlink:href="#tower" transform="translate(0 166) scale(1.20)"/>
+    <path d="M-113 145V50H-84V65H-60V50H-36V65H-12V50H12V65H36V50H60V65H84V50H113V145Z" fill="url(#light)" stroke="#101c34" stroke-width="5"/>
+    <path d="M-28 147V117Q-28 96 0 84Q28 96 28 117V147Z" fill="#101c34"/>
+    <use xlink:href="#tower" x="-114" y="148"/><use xlink:href="#tower" x="114" y="148"/>
+    <path d="M-170 151H170M-135 165H135M-88 179H88" stroke="#0c1628" stroke-width="15"/>
+    <path d="M-170 151H170M-135 165H135M-88 179H88" stroke="url(#gold)" stroke-width="6"/>
+    <use xlink:href="#star" y="206"/>
+  </g>
+  <g font-family="Georgia, serif">
+    <text x="651" y="139" fill="#9bc7e6" font-size="23" letter-spacing="6">UNOFFICIAL WEB PORT</text>
+    <text x="644" y="260" fill="url(#light)" font-size="112">Heroes III</text>
+    <text x="650" y="326" fill="#fff1c8" font-size="45" font-style="italic">in your browser</text>
+    <path d="M650 365H1188" stroke="#ac874f"/>
+    <text x="650" y="415" fill="#e4d4b0" font-size="26">Single player and hotseat with VCMI.</text>
+    <text x="650" y="456" fill="#e4d4b0" font-size="26">Bring your own Heroes III Complete files.</text>
+    <text x="650" y="540" fill="#93adc4" font-size="21" font-family="Menlo, monospace">portarium/heroes3-web</text>
+    <text x="1188" y="540" text-anchor="end" fill="#93adc4" font-size="21">WebAssembly</text>
+  </g>
+</svg>

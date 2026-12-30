@@ -44,6 +44,10 @@
 #include <boost/program_options.hpp>
 #include <vstd/StringUtils.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/em_asm.h>
+#endif
+
 #ifdef VCMI_SDL3
 // SDL_main.h is header-only in SDL3 and emits the platform entry point here.
 // When VCMI supplies its own wmain() below, SDL must not generate one.
@@ -140,7 +144,7 @@ int main(int argc, char * argv[])
 	setenv("LANG", "C", 1);
 #endif
 
-#if !defined(VCMI_MOBILE)
+#if !defined(VCMI_MOBILE) && !defined(__EMSCRIPTEN__)
 	// Correct working dir executable folder (not bundle folder) so we can use executable relative paths
 	boost::filesystem::current_path(boost::filesystem::system_complete(argv[0]).parent_path());
 #endif
@@ -213,7 +217,7 @@ int main(int argc, char * argv[])
 	if(vm.count("logLocation"))
 		logPath = vm["logLocation"].as<std::string>() + "/VCMI_Client_log.txt";
 
-#ifndef VCMI_IOS
+#if !defined(VCMI_IOS) && !defined(__EMSCRIPTEN__)
 
 	auto callbackFunction = [](std::string buffer, bool calledFromIngameConsole)
 	{
@@ -472,6 +476,9 @@ int main(int argc, char * argv[])
 	{
 		logGlobal->info("Shutdown requested during initialization");
 	}
+#ifdef __EMSCRIPTEN__
+	MAIN_THREAD_EM_ASM({ Module['returnToLauncher'](); });
+#endif
 	return 0;
 }
 

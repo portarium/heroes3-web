@@ -1,0 +1,13 @@
+{
+  "title": "Heroes of Might and Magic III",
+  "year": 1999,
+  "genre": "Turn-based strategy",
+  "engine": "VCMI",
+  "launcher": "./",
+  "game_files": "Heroes III Complete folder",
+  "screenshot": "heroes3.webp",
+  "screenshot_alt": "Dungeon town and troop recruitment",
+  "social_title": "Heroes III in your browser",
+  "description": "Play Heroes of Might and Magic III with VCMI using your Heroes III Complete files. Supports solo play and local hotseat.",
+  "image_alt": "The Dungeon town and recruitment screen in Heroes III beside the Portarium logo."
+}

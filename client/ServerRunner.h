@@ -58,7 +58,7 @@ public:
 	~ServerThreadRunner();
 };
 
-#ifndef VCMI_MOBILE
+#if !defined(VCMI_MOBILE) && !defined(__EMSCRIPTEN__)
 // Enable support for running vcmiserver as separate process. Unavailable on mobile systems
 #define ENABLE_SERVER_PROCESS
 #endif

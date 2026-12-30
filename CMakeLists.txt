@@ -588,28 +588,34 @@ endif()
 #        Finding packages                  #
 ############################################
 
-set(BOOST_COMPONENTS filesystem program_options)
-if(ENABLE_INNOEXTRACT)
-	list(APPEND BOOST_COMPONENTS iostreams)
-endif()
-find_package(Boost 1.74.0 REQUIRED COMPONENTS ${BOOST_COMPONENTS})
-if(Boost_MAJOR_VERSION EQUAL 1 AND Boost_MINOR_VERSION LESS 69)
-	list(APPEND BOOST_COMPONENTS system)
+if(EMSCRIPTEN)
+	add_compile_options(-pthread -fexceptions)
+	add_link_options(-pthread -fexceptions)
+	include(web/Dependencies.cmake)
+else()
+	set(BOOST_COMPONENTS filesystem program_options)
+	if(ENABLE_INNOEXTRACT)
+		list(APPEND BOOST_COMPONENTS iostreams)
+	endif()
 	find_package(Boost 1.74.0 REQUIRED COMPONENTS ${BOOST_COMPONENTS})
-endif()
+	if(Boost_MAJOR_VERSION EQUAL 1 AND Boost_MINOR_VERSION LESS 69)
+		list(APPEND BOOST_COMPONENTS system)
+		find_package(Boost 1.74.0 REQUIRED COMPONENTS ${BOOST_COMPONENTS})
+	endif()
 
-find_package(Iconv REQUIRED)
+	find_package(Iconv REQUIRED)
 
-find_package(ZLIB REQUIRED)
-# Conan compatibility
-if(TARGET zlib::zlib)
-	add_library(ZLIB::ZLIB ALIAS zlib::zlib)
-endif()
+	find_package(ZLIB REQUIRED)
+	# Conan compatibility
+	if(TARGET zlib::zlib)
+		add_library(ZLIB::ZLIB ALIAS zlib::zlib)
+	endif()
 
-find_package(minizip)
-if(NOT minizip_FOUND)
-	find_package(minizip-ng REQUIRED)
-	add_library(minizip::minizip ALIAS MINIZIP::minizip-ng)
+	find_package(minizip)
+	if(NOT minizip_FOUND)
+		find_package(minizip-ng REQUIRED)
+		add_library(minizip::minizip ALIAS MINIZIP::minizip-ng)
+	endif()
 endif()
 
 if(ENABLE_LIBCURL)
@@ -621,7 +627,9 @@ if (ENABLE_CLIENT)
 		find_package(ffmpeg REQUIRED COMPONENTS avutil swscale avformat avcodec swresample)
 	endif()
 
-	find_package(libsquish REQUIRED)
+	if(NOT EMSCRIPTEN)
+		find_package(libsquish REQUIRED)
+	endif()
 
 	# upstream SDL3, its static builds and the Conan packages all export different target
 	# names, so take whichever one this configuration actually provides
@@ -751,7 +759,7 @@ if(ENABLE_LAUNCHER OR ENABLE_EDITOR)
 	endif()
 endif()
 
-if(NOT ENABLE_MINIMAL_LIB)
+if(NOT ENABLE_MINIMAL_LIB AND NOT EMSCRIPTEN)
 	find_package(TBB REQUIRED)
 	find_package(luajit)
 

@@ -1,0 +1,60 @@
+name: Pages
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    env:
+      EMSDK_VERSION: '7.0.5'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: make web-test
+      - name: Identify engine inputs
+        id: engine
+        run: |
+          key=$(git ls-files -s -- . ':!web/*.ts' ':!web/*.webp' ':!web/*.mjs' ':!web/*.js' ':!web/*.html' ':!web/*.md' ':!web/*.py' ':!web/*.png' ':!web/manifest.webmanifest' ':!web/portarium.json' ':!assets' ':!README.md' ':!docs' ':!.github' | sha256sum | cut -d' ' -f1)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: engine-cache
+        with:
+          path: out/build/web-vanilla/web/vcmiclient.*
+          key: vcmi-linux-v2-${{ env.EMSDK_VERSION }}-${{ steps.engine.outputs.key }}
+      - uses: portarium/.github/actions/setup-emsdk@main
+        if: steps.engine-cache.outputs.cache-hit != 'true'
+        with:
+          version: ${{ env.EMSDK_VERSION }}
+      - run: make web-dist
+        env:
+          ENGINE_CACHED: ${{ steps.engine-cache.outputs.cache-hit }}
+      - uses: portarium/.github/actions/prepare-pages@main
+        with:
+          path: out/dist/web
+          emsdk-version: ${{ env.EMSDK_VERSION }}
+      - uses: portarium/.github/actions/upload-pages@main
+        with:
+          path: out/dist/web
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    uses: portarium/.github/.github/workflows/deploy-pages.yml@main

@@ -175,7 +175,7 @@ void CMusicHandler::setVolume(ui32 percent)
 	volume = std::min(100u, percent);
 
 	if(isInitialized())
-		Mix_VolumeMusic((MIX_MAX_VOLUME * volume) / 100);
+		callMixer(Mix_VolumeMusic, (MIX_MAX_VOLUME * volume) / 100);
 }
 
 void CMusicHandler::musicFinishedCallback()
@@ -218,18 +218,18 @@ MusicEntry::~MusicEntry()
 	{
 		assert(0);
 		logGlobal->error("Attempt to delete music while playing!");
-		Mix_HaltMusic();
+		callMixer(Mix_HaltMusic);
 	}
 
-	if(loop == 0 && Mix_FadingMusic() != MIX_NO_FADING)
+	if(loop == 0 && callMixer(Mix_FadingMusic) != MIX_NO_FADING)
 	{
 		logGlobal->trace("Halting playback of music file %s", currentName.getOriginalName());
-		Mix_HaltMusic();
+		callMixer(Mix_HaltMusic);
 	}
 
 	logGlobal->trace("Del-ing music file %s", currentName.getOriginalName());
 	if(music)
-		Mix_FreeMusic(music);
+		callMixer(Mix_FreeMusic, music);
 }
 
 void MusicEntry::load(const AudioPath & musicURI)
@@ -237,7 +237,7 @@ void MusicEntry::load(const AudioPath & musicURI)
 	if(music)
 	{
 		logGlobal->trace("Del-ing music file %s", currentName.getOriginalName());
-		Mix_FreeMusic(music);
+		callMixer(Mix_FreeMusic, music);
 		music = nullptr;
 	}
 
@@ -258,7 +258,7 @@ void MusicEntry::load(const AudioPath & musicURI)
 			stream->seek(52);
 
 		auto * musicFile = MakeSDLRWops(std::move(stream));
-		music = Mix_LoadMUS_RW(musicFile, SDL_TRUE);
+		music = callMixer(Mix_LoadMUS_RW, musicFile, SDL_TRUE);
 	}
 	catch(const std::exception & e)
 	{
@@ -297,7 +297,7 @@ bool MusicEntry::play()
 		// if music track is not interrupted and will finish by timeout/end of file - it will restart from beginning as it should
 		owner->trackPositions.erase(owner->trackPositions.find(currentName));
 
-		if(Mix_FadeInMusicPos(music, 1, 1000, timeToStart) == -1)
+		if(callMixer(Mix_FadeInMusicPos, music, 1, 1000, timeToStart) == -1)
 		{
 			logGlobal->error("Unable to play music (%s)", Mix_GetError());
 			return false;
@@ -307,7 +307,7 @@ bool MusicEntry::play()
 	{
 		startPosition = 0;
 
-		if(Mix_PlayMusic(music, 1) == -1)
+		if(callMixer(Mix_PlayMusic, music, 1) == -1)
 		{
 			logGlobal->error("Unable to play music (%s)", Mix_GetError());
 			return false;
@@ -322,7 +322,7 @@ bool MusicEntry::play()
 
 bool MusicEntry::stop(int fade_ms)
 {
-	if(Mix_PlayingMusic())
+	if(callMixer(Mix_PlayingMusic))
 	{
 		playing = false;
 		loop = 0;
@@ -332,7 +332,7 @@ bool MusicEntry::stop(int fade_ms)
 		owner->trackPositions[currentName] = playDuration;
 		logGlobal->trace("Stopping music file %s at %f", currentName.getOriginalName(), playDuration);
 
-		Mix_FadeOutMusic(fade_ms);
+		callMixer(Mix_FadeOutMusic, fade_ms);
 		return true;
 	}
 	return false;

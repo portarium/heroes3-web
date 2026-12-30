@@ -169,6 +169,15 @@ void CMenuScreen::keyPressed(EShortcut key)
 	if(key == EShortcut::ADVENTURE_OPEN_WIKI)
 		ENGINE->windows().createAndPushWindow<WikiWindow>(WikiWindow::Style::BLUE);
 }
+static void openMultiplayerMenu(ESelectionScreen screen)
+{
+#ifdef __EMSCRIPTEN__
+	ENGINE->windows().createAndPushWindow<CMultiPlayers>(CMultiMode::getPlayersNames(), screen, true, ELoadMode::MULTI, EShortcut::MAIN_MENU_HOTSEAT);
+#else
+	ENGINE->windows().createAndPushWindow<CMultiMode>(screen);
+#endif
+}
+
 //function for std::string -> std::function conversion for main menu
 static std::function<void()> genCommand(CMenuScreen * menu, std::vector<std::string> menuType, const std::string & string)
 {
@@ -206,7 +215,7 @@ static std::function<void()> genCommand(CMenuScreen * menu, std::vector<std::str
 				case 0:
 					return []() { CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, false); };
 				case 1:
-					return []() { ENGINE->windows().createAndPushWindow<CMultiMode>(ESelectionScreen::newGame); };
+					return []() { openMultiplayerMenu(ESelectionScreen::newGame); };
 				case 2:
 					return []() { CMainMenu::openLobby(ESelectionScreen::campaignList, true, {}, ELoadMode::NONE, false); };
 				case 3:
@@ -223,7 +232,7 @@ static std::function<void()> genCommand(CMenuScreen * menu, std::vector<std::str
 				case 0:
 					return []() { CMainMenu::openLobby(ESelectionScreen::loadGame, true, {}, ELoadMode::SINGLE, false); };
 				case 1:
-					return []() { ENGINE->windows().createAndPushWindow<CMultiMode>(ESelectionScreen::loadGame); };
+					return []() { openMultiplayerMenu(ESelectionScreen::loadGame); };
 				case 2:
 					return []() { CMainMenu::openLobby(ESelectionScreen::loadGame, true, {}, ELoadMode::CAMPAIGN, false); };
 				case 3:

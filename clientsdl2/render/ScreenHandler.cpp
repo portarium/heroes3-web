@@ -41,6 +41,9 @@
 #endif
 
 #include <SDL.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten/html5.h>
+#endif
 
 // TODO: should be made into a private members of ScreenHandler
 SDL_Renderer * mainRenderer = nullptr;
@@ -503,7 +506,10 @@ SDL_Window * ScreenHandler::createWindowImpl(Point dimensions, int flags, bool c
 
 SDL_Window * ScreenHandler::createWindow()
 {
-#ifndef VCMI_MOBILE
+#ifdef __EMSCRIPTEN__
+	// CSS scales the canvas. A resizable SDL window would replace the render resolution with its CSS size.
+	return createWindowImpl(getPreferredWindowResolution(), 0, false);
+#elif !defined(VCMI_MOBILE)
 	Point dimensions = getPreferredWindowResolution();
 
 	switch(getPreferredWindowMode())
@@ -583,7 +589,18 @@ bool ScreenHandler::onScreenResize(bool keepWindowResolution)
 
 void ScreenHandler::validateSettings()
 {
-#ifndef VCMI_MOBILE
+#ifdef __EMSCRIPTEN__
+	Point resolution;
+	if(emscripten_get_canvas_element_size("#canvas", &resolution.x, &resolution.y) != EMSCRIPTEN_RESULT_SUCCESS
+		|| resolution.x < heroes3Resolution.x || resolution.y < heroes3Resolution.y)
+		throw std::runtime_error("Invalid game canvas size");
+
+	setDisplayMode(EDisplayMode::WINDOWED);
+	Settings video = settings.write["video"];
+	video["windowMaximized"].Bool() = false;
+	video["resolution"]["width"].Integer() = resolution.x;
+	video["resolution"]["height"].Integer() = resolution.y;
+#elif !defined(VCMI_MOBILE)
 	{
 		int displayIndex = settings["video"]["displayIndex"].Integer();
 		int displaysCount = SDL_GetNumVideoDisplays();

@@ -11,6 +11,10 @@
 #include "StdInc.h"
 #include "InputHandler.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/threading.h>
+#endif
+
 #include "NotificationHandler.h"
 #include "InputSourceMouse.h"
 #include "InputSourceKeyboard.h"
@@ -430,6 +434,10 @@ void InputHandler::preprocessEvent(const SDL_Event & ev)
 
 void InputHandler::fetchEvents()
 {
+#ifdef __EMSCRIPTEN__
+	// The game loop runs in a worker. SDL browser callbacks arrive through its proxy queue.
+	emscripten_current_thread_process_queued_calls();
+#endif
 	SDL_Event ev;
 
 	while(1 == SDL_PollEvent(&ev))

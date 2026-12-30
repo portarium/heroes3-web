@@ -277,15 +277,12 @@ INetworkHandler & CServerHandler::getNetworkHandler()
 void CServerHandler::startLocalServerAndConnect(bool connectToLobby)
 {
 	logNetwork->trace("\tLocal server startup has been requested");
-#ifdef VCMI_MOBILE
-	// mobile apps can't spawn separate processes - only thread mode is available
-	serverRunner.reset(new ServerThreadRunner());
-#else
+#ifdef ENABLE_SERVER_PROCESS
 	if (settings["server"]["useProcess"].Bool())
-		serverRunner.reset(new ServerProcessRunner());
+		serverRunner = std::make_unique<ServerProcessRunner>();
 	else
-		serverRunner.reset(new ServerThreadRunner());
 #endif
+		serverRunner = std::make_unique<ServerThreadRunner>();
 
 	auto si = std::make_shared<StartInfo>();
 
